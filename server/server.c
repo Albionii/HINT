@@ -1,6 +1,9 @@
+#include <string.h>
 #include <stdio.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <sys/types.h>
+#include <unistd.h>
 
 #define PORT 9000
 #define BUFFER_SIZE 1024
@@ -42,17 +45,35 @@ int main(int argc, char *argv[]){
     while (1){
         printf("Waiting for connection ... \n");
         int accp_socket = accept(
-           tcp_socket, 
-           (struct sockaddr *)&client_address, 
+           tcp_socket,
+           (struct sockaddr *)&client_address,
            (socklen_t *) &addr_size
         );
-   
+
        if (accp_socket < 0) {
            perror("Accept failed!");
            return 1;
        }
-       
+       char *body = "<!DOCTYPE html><html><body><h1>Hello Bro!</h1></body></html>";
+       int body_len = strlen(body);
+       char response[BUFFER_SIZE];
+
+       snprintf(
+           response,
+           BUFFER_SIZE,
+           "HTTP/1.1 200 NOTOK\r\n"
+           "Content-Type: text/html\r\n"
+           "Content-Length: %d\r\n"
+           "\r\n"
+           "%s",
+           body_len,
+           body
+       );
+
+       ssize_t write_sock = write(accp_socket, response, strlen(response));
+       close(accp_socket);
+
     }
-    
+
     return 0;
 }
